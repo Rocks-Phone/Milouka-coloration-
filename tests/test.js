@@ -281,6 +281,16 @@ console.log('— UI: dashboard renders —');
 ok(document.getElementById('stat-clients').textContent.trim() !== '', 'dashboard client stat renders');
 ok(!document.getElementById('view-dashboard').classList.contains('hidden'), 'dashboard visible by default');
 
+console.log('— service worker: cache version matches app version (no stuck old code) —');
+const fs = require('fs');
+const swSrc = fs.readFileSync(__dirname + '/../sw.js', 'utf8');
+const htmlSrc = fs.readFileSync(__dirname + '/../index.html', 'utf8');
+const verMatch = htmlSrc.match(/الإصدار (\d+\.\d+\.\d+)/);
+ok(verMatch, 'footer has a version');
+ok(swSrc.includes("CACHE = 'milouka-v" + verMatch[1] + "'"), 'sw cache name matches app version ' + verMatch[1]);
+ok(swSrc.includes('sync.js'), 'sw caches sync.js too');
+ok(swSrc.includes('skipWaiting'), 'sw skips waiting so updates activate');
+
 console.log('\n' + pass + ' passed, ' + fail + ' failed');
 process.exit(fail ? 1 : 0);
 })();
