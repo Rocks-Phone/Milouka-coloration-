@@ -1,5 +1,5 @@
 /* Milouka Coloration — service worker: network-first (fresh code when online, cache fallback offline) */
-var CACHE = 'milouka-v1.4.3';
+var CACHE = 'milouka-v1.4.4';
 var FILES = ['index.html', 'app.js', 'sync.js', 'style.css', 'manifest.json', 'icon.svg'];
 self.addEventListener('install', function (e) {
   self.skipWaiting();

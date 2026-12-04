@@ -198,6 +198,8 @@ ok(!window.MiloukaSync.setConfig('https://test.supabase.co', 'sb_publishable_fak
 ok(!window.MiloukaSync.setConfig("'umiqmtlboacwzcqjtewu.supabase.co", 'sb_publishable_fake123').error, 'url pasted with leading quote and no scheme is auto-fixed');
 ok(window.MiloukaSync.getConfig().url === 'https://umiqmtlboacwzcqjtewu.supabase.co', 'auto-fixed url saved correctly');
 ok(!window.MiloukaSync.setConfig('https://test.supabase.co', '"sb_publishable_fake123"').error, 'quoted key is auto-fixed');
+window.MiloukaSync.setConfig('https://test.supabase.co', 'Utt-fakekey1234567890');
+ok(window.MiloukaSync.getConfig().anonKey === 'sb_publishable_Utt-fakekey1234567890', 'key pasted without prefix gets sb_publishable_ prefix');
 ok(window.MiloukaSync.isConfigured(), 'sync configured after setConfig');
 
 // Mock fetch: GET returns fetchGetResponse, POST records the body
