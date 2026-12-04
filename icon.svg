@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="110" fill="#e75480"/>
+  <circle cx="256" cy="200" r="86" fill="#fff7f9"/>
+  <path d="M170 200 Q170 110 256 110 Q342 110 342 200 Q342 150 300 138 Q320 190 296 210 Q310 160 256 150 Q202 160 216 210 Q192 190 212 138 Q170 150 170 200 Z" fill="#4a2c3a"/>
+  <path d="M120 420 Q140 300 256 300 Q372 300 392 420 Q392 452 360 452 L152 452 Q120 452 120 420 Z" fill="#fff7f9"/>
+  <circle cx="256" cy="330" r="14" fill="#e75480"/>
+  <text x="256" y="492" font-size="34" text-anchor="middle" font-family="Arial, sans-serif" font-weight="bold" fill="#ffffff">Milouka</text>
+</svg>

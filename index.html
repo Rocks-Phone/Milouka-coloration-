@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#e75480">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Milouka">
+<title>Milouka Coloration — صالون حلاقة نسائية</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon.svg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+
+  <!-- ===== Login / first setup ===== -->
+  <section id="login-screen" class="screen hidden">
+    <div class="login-card">
+      <div class="logo">💇‍♀️</div>
+      <h1>Milouka Coloration</h1>
+      <p class="subtitle">صالون حلاقة نسائية</p>
+      <div id="setup-box">
+        <p>أول استعمال: اختاري كلمة سر للدخول</p>
+        <input type="password" id="setup-pass" placeholder="كلمة السر الجديدة" autocomplete="new-password">
+        <input type="password" id="setup-pass2" placeholder="أعيدي كلمة السر" autocomplete="new-password">
+        <button class="btn btn-primary btn-block" id="btn-setup">حفظ كلمة السر</button>
+      </div>
+      <div id="login-box" class="hidden">
+        <p>أدخلي كلمة السر</p>
+        <input type="password" id="login-pass" placeholder="كلمة السر" autocomplete="current-password">
+        <button class="btn btn-primary btn-block" id="btn-login">دخول</button>
+        <p id="login-error" class="error hidden">كلمة السر غير صحيحة</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Main app ===== -->
+  <div id="main-app" class="hidden">
+    <header class="topbar">
+      <div>
+        <h1>💇‍♀️ Milouka Coloration</h1>
+        <p id="today-label" class="today-label"></p>
+      </div>
+      <button class="btn btn-ghost" id="btn-lock" title="قفل">🔒</button>
+    </header>
+
+    <main>
+      <!-- Dashboard -->
+      <section id="view-dashboard" class="view">
+        <div class="stats">
+          <div class="stat"><span class="stat-num" id="stat-today-appts">0</span><span class="stat-label">مواعيد اليوم</span></div>
+          <div class="stat"><span class="stat-num" id="stat-today-revenue">0 دج</span><span class="stat-label">مداخيل اليوم</span></div>
+          <div class="stat"><span class="stat-num" id="stat-clients">0</span><span class="stat-label">زبونة</span></div>
+          <div class="stat"><span class="stat-num" id="stat-month-profit">0 دج</span><span class="stat-label">ربح الشهر</span></div>
+        </div>
+        <div id="low-stock-alert" class="alert hidden"></div>
+        <div id="loyalty-alert" class="alert alert-loyal hidden"></div>
+        <h2>مواعيد اليوم</h2>
+        <div id="today-list" class="list"></div>
+        <button class="btn btn-primary btn-block" data-goto="appointments">+ موعد جديد</button>
+      </section>
+
+      <!-- Appointments -->
+      <section id="view-appointments" class="view hidden">
+        <h2>المواعيد</h2>
+        <div class="card">
+          <h3>موعد جديد</h3>
+          <input id="appt-client-name" placeholder="اسم الزبونة">
+          <input id="appt-phone" type="tel" placeholder="رقم الهاتف" dir="ltr">
+          <select id="appt-service"></select>
+          <div class="row">
+            <input id="appt-date" type="date">
+            <input id="appt-time" type="time">
+          </div>
+          <input id="appt-staff" placeholder="الموظفة (اختياري)">
+          <button class="btn btn-primary btn-block" id="btn-add-appt">حفظ الموعد</button>
+        </div>
+        <div class="row filter-row">
+          <input id="appt-filter-date" type="date">
+          <button class="btn btn-ghost" id="btn-appt-today">اليوم</button>
+          <button class="btn btn-ghost" id="btn-appt-all">الكل</button>
+        </div>
+        <div id="appt-list" class="list"></div>
+      </section>
+
+      <!-- Clients -->
+      <section id="view-clients" class="view hidden">
+        <h2>الزبونات</h2>
+        <div class="card">
+          <h3>زبونة جديدة</h3>
+          <input id="client-name" placeholder="الاسم الكامل">
+          <input id="client-phone" type="tel" placeholder="رقم الهاتف" dir="ltr">
+          <textarea id="client-notes" placeholder="ملاحظات: تركيبة اللون، حساسية، ..."></textarea>
+          <button class="btn btn-primary btn-block" id="btn-add-client">إضافة الزبونة</button>
+        </div>
+        <input id="client-search" placeholder="🔍 بحث بالاسم أو الهاتف">
+        <div id="client-list" class="list"></div>
+      </section>
+
+      <!-- Stock -->
+      <section id="view-stock" class="view hidden">
+        <h2>المخزون</h2>
+        <div class="card">
+          <h3>منتج جديد</h3>
+          <input id="prod-name" placeholder="اسم المنتج (مثال: صبغة L'Oréal 6.0)">
+          <div class="row">
+            <input id="prod-qty" type="number" min="0" placeholder="الكمية">
+            <input id="prod-threshold" type="number" min="0" placeholder="حد التنبيه">
+          </div>
+          <button class="btn btn-primary btn-block" id="btn-add-product">إضافة المنتج</button>
+        </div>
+        <div id="product-list" class="list"></div>
+      </section>
+
+      <!-- Sales & expenses -->
+      <section id="view-sales" class="view hidden">
+        <h2>المبيعات والمصاريف</h2>
+        <div class="stats">
+          <div class="stat"><span class="stat-num" id="stat-month-revenue">0 دج</span><span class="stat-label">مداخيل الشهر</span></div>
+          <div class="stat"><span class="stat-num" id="stat-month-expenses">0 دج</span><span class="stat-label">مصاريف الشهر</span></div>
+        </div>
+        <div class="card">
+          <h3>تسجيل مدخول</h3>
+          <select id="sale-type">
+            <option value="service">خدمة</option>
+            <option value="product">بيع منتج</option>
+          </select>
+          <input id="sale-label" placeholder="البيان (مثال: صبغة + قص)">
+          <div class="row" id="sale-product-row" style="display:none">
+            <select id="sale-product"></select>
+            <input id="sale-qty" type="number" min="1" value="1" placeholder="الكمية">
+          </div>
+          <input id="sale-amount" type="number" min="0" placeholder="المبلغ (دج)">
+          <button class="btn btn-primary btn-block" id="btn-add-sale">تسجيل المدخول</button>
+        </div>
+        <div class="card">
+          <h3>تسجيل مصروف</h3>
+          <input id="exp-label" placeholder="البيان (مثال: شراء صبغات)">
+          <input id="exp-amount" type="number" min="0" placeholder="المبلغ (دج)">
+          <button class="btn btn-secondary btn-block" id="btn-add-expense">تسجيل المصروف</button>
+        </div>
+        <div class="card">
+          <h3>مصاريف شخصية</h3>
+          <p class="hint">مصاريفك الشخصية — لا تُخصم من ربح المحل، وتظهر هنا وحدها. مجموع الشهر: <b id="pex-month-total">0 دج</b></p>
+          <input id="pex-label" placeholder="البيان (مثال: مشتريات شخصية)">
+          <input id="pex-amount" type="number" min="0" placeholder="المبلغ (دج)">
+          <button class="btn btn-secondary btn-block" id="btn-add-pex">تسجيل مصروف شخصي</button>
+          <div id="pex-list" class="list"></div>
+        </div>
+        <h3>آخر الحركات</h3>
+        <div id="ledger-list" class="list"></div>
+      </section>
+
+      <!-- Promotions -->
+      <section id="view-promo" class="view hidden">
+        <h2>العروض والترويج</h2>
+        <div class="card">
+          <h3>رسالة العرض</h3>
+          <textarea id="promo-text" placeholder="مثال: مرحباً {name} 🌸 عرض خاص في صالون Milouka: خصم 20% على الصبغة هذا الأسبوع!"></textarea>
+          <div class="row">
+            <button class="btn btn-secondary btn-small" data-promo-tpl="خصم">خصم 20%</button>
+            <button class="btn btn-secondary btn-small" data-promo-tpl="جديد">خدمة جديدة</button>
+            <button class="btn btn-secondary btn-small" data-promo-tpl="اشتقنا">توحشناك</button>
+          </div>
+          <p class="hint">اكتبي {name} وسيُستبدل باسم كل زبونة تلقائياً. كل رسالة تُرسل عبر واتساب بضغطة واحدة.</p>
+          <button class="btn btn-primary btn-block" id="btn-promo-prepare">تحضير الرسائل</button>
+        </div>
+        <p class="hint" id="promo-count"></p>
+        <div id="promo-list" class="list"></div>
+      </section>
+
+      <!-- Settings -->
+      <section id="view-settings" class="view hidden">
+        <h2>الإعدادات</h2>
+        <div class="card">
+          <h3>الخدمات والأسعار</h3>
+          <div id="service-list" class="list"></div>
+          <div class="row">
+            <input id="svc-name" placeholder="خدمة جديدة">
+            <input id="svc-price" type="number" min="0" placeholder="السعر (دج)">
+          </div>
+          <button class="btn btn-primary btn-block" id="btn-add-service">إضافة خدمة</button>
+        </div>
+        <div class="card">
+          <h3>الولاء</h3>
+          <label>عدد الزيارات للحصول على عرض
+            <input id="setting-loyalty" type="number" min="2" value="10">
+          </label>
+          <button class="btn btn-primary btn-block" id="btn-save-loyalty">حفظ</button>
+          <p class="hint">عندما تصل الزبونة لهذا العدد من الزيارات المنجزة يظهر تنبيه بعرض لها.</p>
+        </div>
+        <div class="card">
+          <h3>المصاريف الثابتة الشهرية</h3>
+          <p class="hint">تُخصم تلقائياً كل شهر من الربح. المجموع الشهري: <b id="fixed-total">0 دج</b></p>
+          <div id="fixed-list" class="list"></div>
+          <div class="row">
+            <input id="fixed-label" placeholder="البيان (مثال: كراء المحل)">
+            <input id="fixed-amount" type="number" min="0" placeholder="المبلغ (دج)">
+          </div>
+          <button class="btn btn-primary btn-block" id="btn-add-fixed">إضافة مصروف ثابت</button>
+        </div>
+        <div class="card">
+          <h3>النسخة الاحتياطية</h3>
+          <button class="btn btn-primary btn-block" id="btn-export">⬇️ تصدير نسخة (JSON)</button>
+          <label class="btn btn-secondary btn-block file-label">⬆️ استيراد نسخة
+            <input type="file" id="import-file" accept=".json,application/json" hidden>
+          </label>
+          <button class="btn btn-danger btn-block" id="btn-wipe">🗑️ مسح كل البيانات</button>
+        </div>
+        <div class="card">
+          <h3>كلمة السر</h3>
+          <input type="password" id="change-pass" placeholder="كلمة السر الجديدة" autocomplete="new-password">
+          <button class="btn btn-primary btn-block" id="btn-change-pass">تغيير كلمة السر</button>
+        </div>
+        <p class="hint center">Milouka Coloration — الإصدار 1.3 — البيانات محفوظة على هذا الهاتف فقط</p>
+      </section>
+    </main>
+
+    <nav class="tabbar">
+      <button data-view="dashboard" class="tab active">🏠<span>الرئيسية</span></button>
+      <button data-view="appointments" class="tab">📅<span>المواعيد</span></button>
+      <button data-view="clients" class="tab">👩<span>الزبونات</span></button>
+      <button data-view="stock" class="tab">🧴<span>المخزون</span></button>
+      <button data-view="sales" class="tab">💰<span>المبيعات</span></button>
+      <button data-view="promo" class="tab">📣<span>العروض</span></button>
+      <button data-view="settings" class="tab">⚙️<span>الإعدادات</span></button>
+    </nav>
+  </div>
+</div>
+
+<div id="toast" class="toast hidden"></div>
+<script src="app.js"></script>
+</body>
+</html>
