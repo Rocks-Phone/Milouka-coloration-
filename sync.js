@@ -66,9 +66,17 @@
 
   function refreshConfig() { cfg = null; }
 
+  function cleanPasted(s) {
+    s = String(s || '').trim();
+    s = s.replace(/^['"`«»]+/, '').replace(/['"`«»]+$/, '').trim(); // quotes from copy/paste
+    return s;
+  }
+
   function setConfig(url, key) {
-    url = normalizeUrl(url); key = String(key || '').trim();
+    url = cleanPasted(url); key = cleanPasted(key);
     if (!url || !key) return { error: 'أدخل رابط المشروع والمفتاح' };
+    if (url.indexOf('://') === -1) url = 'https://' + url; // pasted without scheme
+    url = normalizeUrl(url);
     if (url.indexOf('http') !== 0 || url.indexOf('supabase.co') === -1) return { error: 'الرابط غير صحيح — يجب أن يكون رابط مشروع Supabase' };
     if (key.indexOf('sb_secret_') === 0 || key.indexOf('service_role') === 0) return { error: 'هذا مفتاح سري (Secret) — لا تضعه في التطبيق! استعمل Publishable key (يبدأ بـ sb_publishable_)' };
     try { ls().setItem(STORAGE_KEY, JSON.stringify({ url: url, anonKey: key })); } catch (e) { return { error: 'تعذر حفظ الإعدادات' }; }
@@ -181,6 +189,7 @@
   var api = {
     isConfigured: function () { return !!getConfig(); },
     status: function () { return lastStatus; },
+    setStatus: setStatus,
     queueSync: queueSync,
     syncNow: syncNow,
     refreshConfig: refreshConfig,

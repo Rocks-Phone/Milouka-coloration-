@@ -195,6 +195,9 @@ eq(window.MiloukaSync.setConfig('https://example.com', 'k').error, 'الرابط
 eq(window.MiloukaSync.setConfig('', '').error, 'أدخل رابط المشروع والمفتاح', 'empty config rejected');
 eq(window.MiloukaSync.setConfig('https://test.supabase.co', 'sb_secret_fake123').error, 'هذا مفتاح سري (Secret) — لا تضعه في التطبيق! استعمل Publishable key (يبدأ بـ sb_publishable_)', 'secret key rejected');
 ok(!window.MiloukaSync.setConfig('https://test.supabase.co', 'sb_publishable_fake123').error, 'publishable key accepted');
+ok(!window.MiloukaSync.setConfig("'umiqmtlboacwzcqjtewu.supabase.co", 'sb_publishable_fake123').error, 'url pasted with leading quote and no scheme is auto-fixed');
+ok(window.MiloukaSync.getConfig().url === 'https://umiqmtlboacwzcqjtewu.supabase.co', 'auto-fixed url saved correctly');
+ok(!window.MiloukaSync.setConfig('https://test.supabase.co', '"sb_publishable_fake123"').error, 'quoted key is auto-fixed');
 ok(window.MiloukaSync.isConfigured(), 'sync configured after setConfig');
 
 // Mock fetch: GET returns fetchGetResponse, POST records the body

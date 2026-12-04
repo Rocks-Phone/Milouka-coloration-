@@ -633,7 +633,7 @@
   $('btn-save-sync').addEventListener('click', function () {
     if (typeof window === 'undefined' || !window.MiloukaSync) { toast('ملف المزامنة غير محمّل'); return; }
     var r = window.MiloukaSync.setConfig($('sync-url').value, $('sync-key').value);
-    if (r.error) { toast(r.error); return; }
+    if (r.error) { window.MiloukaSync.setStatus('⚠️ ' + r.error); toast(r.error); return; }
     window.MiloukaSync.refreshConfig();
     toast('تم حفظ إعدادات المزامنة ✓');
     window.MiloukaSync.syncNow();
