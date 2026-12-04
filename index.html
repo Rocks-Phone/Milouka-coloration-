@@ -202,6 +202,15 @@
           <button class="btn btn-primary btn-block" id="btn-add-fixed">إضافة مصروف ثابت</button>
         </div>
         <div class="card">
+          <h3>المزامنة السحابية ☁️</h3>
+          <p class="hint">تحفظ البيانات على الإنترنت وتبقى حتى بعد تغيير الهاتف. استعملي نفس مشروع Supabase تاع محل الهواتف (شغّلي supabase.sql مرة وحدة في SQL Editor).</p>
+          <input id="sync-url" placeholder="رابط المشروع (https://xxx.supabase.co)" dir="ltr">
+          <input id="sync-key" placeholder="المفتاح (publishable key)" dir="ltr">
+          <button class="btn btn-primary btn-block" id="btn-save-sync">حفظ إعدادات المزامنة</button>
+          <button class="btn btn-secondary btn-block" id="btn-sync-now">☁️ مزامنة الآن</button>
+          <p class="hint" id="syncStatus">المزامنة غير مفعّلة.</p>
+        </div>
+        <div class="card">
           <h3>النسخة الاحتياطية</h3>
           <button class="btn btn-primary btn-block" id="btn-export">⬇️ تصدير نسخة (JSON)</button>
           <label class="btn btn-secondary btn-block file-label">⬆️ استيراد نسخة
@@ -214,7 +223,7 @@
           <input type="password" id="change-pass" placeholder="كلمة السر الجديدة" autocomplete="new-password">
           <button class="btn btn-primary btn-block" id="btn-change-pass">تغيير كلمة السر</button>
         </div>
-        <p class="hint center">Milouka Coloration — الإصدار 1.3 — البيانات محفوظة على هذا الهاتف فقط</p>
+        <p class="hint center">Milouka Coloration — الإصدار 1.4 — البيانات محفوظة على هذا الهاتف فقط</p>
       </section>
     </main>
 
@@ -231,6 +240,7 @@
 </div>
 
 <div id="toast" class="toast hidden"></div>
+<script src="sync.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

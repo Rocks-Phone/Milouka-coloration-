@@ -79,7 +79,10 @@
     } catch (e) {}
     var s2 = defaultState(); save(s2); return s2;
   }
-  function save(state) { try { ls().setItem(LS_KEY, JSON.stringify(state)); } catch (e) {} }
+  function save(state) {
+    try { ls().setItem(LS_KEY, JSON.stringify(state)); } catch (e) {}
+    try { if (typeof window !== 'undefined' && window.MiloukaSync) { window.MiloukaSync.touchLocal(); window.MiloukaSync.queueSync(); } } catch (e) {}
+  }
 
   // ---------- auth ----------
   function isSetup() { return !!ls().getItem(AUTH_KEY); }
@@ -306,6 +309,15 @@
   // ---------- UI (browser only) ----------
   if (typeof document === 'undefined') return;
   var state = load();
+  if (typeof window !== 'undefined') {
+    window.__miloukaState = function () { return state; };
+    window.__miloukaReload = function (s, remoteUpdated) {
+      if (s) state = s;
+      save(state);
+      try { if (remoteUpdated) ls().setItem('milouka_sync_updated', remoteUpdated); } catch (e) {}
+      render();
+    };
+  }
   var currentView = 'dashboard';
   var apptFilter = todayStr();
   var promoPrepared = [];
@@ -333,7 +345,7 @@
   }
 
   function render() {
-    renderDashboard(); renderAppointments(); renderClients(); renderStock(); renderSales(); renderServices(); renderFixedExpenses(); renderPromo();
+    renderDashboard(); renderAppointments(); renderClients(); renderStock(); renderSales(); renderServices(); renderFixedExpenses(); renderPromo(); renderSync();
     $('today-label').textContent = new Date().toLocaleDateString('ar-DZ', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
   }
 
@@ -438,6 +450,17 @@
         '<button class="btn btn-danger btn-small" data-del-svc="' + s.id + '">حذف</button></div></div>';
     }).join('');
     $('setting-loyalty').value = state.settings.loyaltyTarget;
+  }
+
+  function renderSync() {
+    try {
+      if (typeof window === 'undefined' || !window.MiloukaSync) return;
+      var c = window.MiloukaSync.getConfig();
+      if (c) {
+        if (!$('sync-url').value) $('sync-url').value = c.url;
+        if (!$('sync-key').value) $('sync-key').value = c.anonKey;
+      }
+    } catch (e) {}
   }
 
   function renderFixedExpenses() {
@@ -607,6 +630,18 @@
     if (!pw || pw.length < 4) { toast('كلمة السر قصيرة (4 أحرف على الأقل)'); return; }
     setPassword(pw); $('change-pass').value = ''; toast('تم تغيير كلمة السر ✓');
   });
+  $('btn-save-sync').addEventListener('click', function () {
+    if (typeof window === 'undefined' || !window.MiloukaSync) { toast('ملف المزامنة غير محمّل'); return; }
+    var r = window.MiloukaSync.setConfig($('sync-url').value, $('sync-key').value);
+    if (r.error) { toast(r.error); return; }
+    window.MiloukaSync.refreshConfig();
+    toast('تم حفظ إعدادات المزامنة ✓');
+    window.MiloukaSync.syncNow();
+  });
+  $('btn-sync-now').addEventListener('click', function () {
+    if (typeof window === 'undefined' || !window.MiloukaSync) { toast('ملف المزامنة غير محمّل'); return; }
+    window.MiloukaSync.syncNow();
+  });
 
   // ---------- auth flow ----------
   function showLogin() {
@@ -619,6 +654,7 @@
     $('login-screen').classList.add('hidden');
     $('main-app').classList.remove('hidden');
     render();
+    try { if (typeof window !== 'undefined' && window.MiloukaSync && window.MiloukaSync.isConfigured()) window.MiloukaSync.syncNow(true); } catch (e) {}
   }
   $('btn-setup').addEventListener('click', function () {
     var p1 = $('setup-pass').value, p2 = $('setup-pass2').value;

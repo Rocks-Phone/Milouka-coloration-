@@ -13,9 +13,11 @@ function eq(a, b, name) { ok(a === b, name + ' (got ' + JSON.stringify(a) + ', w
 const dir = path.join(__dirname, '..');
 const html = fs.readFileSync(path.join(dir, 'index.html'), 'utf8');
 const appJs = fs.readFileSync(path.join(dir, 'app.js'), 'utf8');
-// Inline the real app.js (jsdom cannot fetch relative files); CSS is not needed for logic tests
+const syncJs = fs.readFileSync(path.join(dir, 'sync.js'), 'utf8');
+// Inline the real app.js + sync.js (jsdom cannot fetch relative files); CSS is not needed for logic tests
 const htmlInlined = html
   .replace('<link rel="stylesheet" href="style.css">', '')
+  .replace('<script src="sync.js"></script>', '<script>\n' + syncJs.replace(/<\/script>/gi, '<\\/script>') + '\n</script>')
   .replace('<script src="app.js"></script>', '<script>\n' + appJs.replace(/<\/script>/gi, '<\\/script>') + '\n</script>');
 const errors = [];
 const vc = new VirtualConsole();
@@ -42,7 +44,10 @@ const M = window.Milouka;
 
 console.log('— page load —');
 ok(!!M, 'Milouka global exists');
-ok(errors.length === 0, 'no JS errors on load' + (errors.length ? ': ' + errors.join(' | ') : ''));
+// supabase-config.js is an optional config file: its absence is expected
+// (sync.js ignores the failed load) and must not count as a JS error.
+const realErrors = errors.filter(e => !String(e).includes('supabase-config.js'));
+ok(realErrors.length === 0, 'no JS errors on load' + (realErrors.length ? ': ' + realErrors.join(' | ') : ''));
 ok(!document.getElementById('login-screen').classList.contains('hidden'), 'login screen shown on first use');
 ok(document.getElementById('main-app').classList.contains('hidden'), 'main app hidden until login');
 
@@ -179,6 +184,55 @@ ok(!pr.error && pr.links.length === 2, 'promo links only for clients with phone'
 ok(pr.links[0].link.startsWith('https://wa.me/213550123456?text='), 'promo wa link for first client');
 ok(decodeURIComponent(pr.links[0].link.split('text=')[1]).includes('أمينة'), 'promo message personalized with name');
 eq(M.promoLinks(st5, '   ').error, 'اكتبي رسالة العرض أولاً', 'empty promo message rejected');
+
+console.log('— sync —');
+ok(!!window.MiloukaSync, 'MiloukaSync global exists');
+ok(!window.MiloukaSync.isConfigured(), 'sync not configured initially');
+let sc = window.MiloukaSync.setConfig('https://test.supabase.co/rest/v1/', 'sb_publishable_test');
+ok(!sc.error, 'setConfig accepts url');
+eq(window.MiloukaSync.getConfig().url, 'https://test.supabase.co', 'url normalized (rest/v1 stripped)');
+eq(window.MiloukaSync.setConfig('https://example.com', 'k').error, 'الرابط غير صحيح — يجب أن يكون رابط مشروع Supabase', 'non-supabase url rejected');
+eq(window.MiloukaSync.setConfig('', '').error, 'أدخل رابط المشروع والمفتاح', 'empty config rejected');
+ok(window.MiloukaSync.isConfigured(), 'sync configured after setConfig');
+
+// Mock fetch: GET returns fetchGetResponse, POST records the body
+let fetchCalls = [];
+let fetchGetResponse = [];
+window.fetch = async (url, opts) => {
+  fetchCalls.push({ url, opts: opts || {} });
+  if ((opts && opts.method) === 'GET') return { ok: true, status: 200, json: async () => fetchGetResponse };
+  return { ok: true, status: 201, json: async () => ({}) };
+};
+// No remote row -> push local state
+fetchGetResponse = [];
+fetchCalls = [];
+let syncOk = await window.MiloukaSync.syncNow(true);
+ok(syncOk === true, 'syncNow pushes when no remote');
+ok(fetchCalls.some(c => c.url.includes('/rest/v1/milouka_state') && c.opts.method === 'POST'), 'push POSTs to milouka_state');
+let postCall = fetchCalls.find(c => c.opts.method === 'POST');
+let postBody = JSON.parse(postCall.opts.body);
+eq(postBody[0].id, 1, 'pushed row id is 1');
+ok(postBody[0].data && Array.isArray(postBody[0].data.services), 'pushed body contains full state');
+// Newer remote -> adopt it
+let remoteState = M.defaultState();
+remoteState.clients = [{ id: 'idX', name: 'زبونة من السحابة', phone: '0550000000', notes: '', visits: 0, createdAt: '2026-12-04' }];
+fetchGetResponse = [{ id: 1, data: remoteState, updated_at: '2999-01-01T00:00:00.000Z' }];
+window.localStorage.setItem('milouka_sync_updated', '2026-01-01T00:00:00.000Z');
+await window.MiloukaSync.syncNow(true);
+let afterPull = JSON.parse(window.localStorage.getItem('milouka_v1'));
+ok(afterPull.clients.some(c => c.name === 'زبونة من السحابة'), 'newer remote state adopted');
+// Local newer -> push, no adopt
+fetchGetResponse = [{ id: 1, data: remoteState, updated_at: '2020-01-01T00:00:00.000Z' }];
+window.localStorage.setItem('milouka_sync_updated', '2999-01-01T00:00:00.000Z');
+fetchCalls = [];
+await window.MiloukaSync.syncNow(true);
+ok(fetchCalls.some(c => c.opts.method === 'POST'), 'local newer pushes instead of adopting');
+// Offline failure keeps local data
+window.fetch = async () => { throw new Error('network down'); };
+let beforeSync = window.localStorage.getItem('milouka_v1');
+let syncFailed = await window.MiloukaSync.syncNow(true);
+ok(syncFailed === false, 'syncNow returns false offline');
+eq(window.localStorage.getItem('milouka_v1'), beforeSync, 'local data intact after failed sync');
 
 console.log('— whatsapp —');
 eq(M.normPhone('0550123456'), '213550123456', 'Algerian phone normalized to 213');
