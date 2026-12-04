@@ -193,6 +193,8 @@ ok(!sc.error, 'setConfig accepts url');
 eq(window.MiloukaSync.getConfig().url, 'https://test.supabase.co', 'url normalized (rest/v1 stripped)');
 eq(window.MiloukaSync.setConfig('https://example.com', 'k').error, 'الرابط غير صحيح — يجب أن يكون رابط مشروع Supabase', 'non-supabase url rejected');
 eq(window.MiloukaSync.setConfig('', '').error, 'أدخل رابط المشروع والمفتاح', 'empty config rejected');
+eq(window.MiloukaSync.setConfig('https://test.supabase.co', 'sb_secret_fake123').error, 'هذا مفتاح سري (Secret) — لا تضعه في التطبيق! استعمل Publishable key (يبدأ بـ sb_publishable_)', 'secret key rejected');
+ok(!window.MiloukaSync.setConfig('https://test.supabase.co', 'sb_publishable_fake123').error, 'publishable key accepted');
 ok(window.MiloukaSync.isConfigured(), 'sync configured after setConfig');
 
 // Mock fetch: GET returns fetchGetResponse, POST records the body

@@ -70,6 +70,7 @@
     url = normalizeUrl(url); key = String(key || '').trim();
     if (!url || !key) return { error: 'أدخل رابط المشروع والمفتاح' };
     if (url.indexOf('http') !== 0 || url.indexOf('supabase.co') === -1) return { error: 'الرابط غير صحيح — يجب أن يكون رابط مشروع Supabase' };
+    if (key.indexOf('sb_secret_') === 0 || key.indexOf('service_role') === 0) return { error: 'هذا مفتاح سري (Secret) — لا تضعه في التطبيق! استعمل Publishable key (يبدأ بـ sb_publishable_)' };
     try { ls().setItem(STORAGE_KEY, JSON.stringify({ url: url, anonKey: key })); } catch (e) { return { error: 'تعذر حفظ الإعدادات' }; }
     cfg = { url: url, anonKey: key };
     return { ok: true };
